@@ -1,0 +1,165 @@
+@import 'tailwindcss' source('../');
+@font-face {
+  font-family: Inter;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: Manrope;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url('@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2') format('woff2');
+}
+@theme {
+  --font-sans: Inter, sans-serif;
+  --font-display: Manrope, sans-serif;
+  --color-ink: #101d35;
+  --color-action: #2355dd;
+  --color-navy: #0b1930;
+  --color-line: #dfe5ef;
+  --color-muted: #526078;
+  --color-surface: #f5f7fb;
+  --color-sky-brand: #85cfff;
+  --color-success: #006045;
+  --color-danger: #9f1239;
+  --shadow-card: 0 2px 5px #142a4610;
+  --shadow-search: 0 8px 24px #142a4612;
+  --text-card: 1.25rem;
+  --text-card--line-height: 1.28;
+  --container-page: 1328px;
+}
+@layer base {
+  body {
+    @apply bg-surface text-ink antialiased;
+  }
+  :where(
+    div,
+    main,
+    fieldset,
+    section,
+    article,
+    form,
+    label,
+    aside,
+    nav,
+    details,
+    select,
+    input,
+    span
+  ) {
+    min-width: 0;
+  }
+  :where(h1, h2, h3, p, strong, a, span, button, dd) {
+    overflow-wrap: anywhere;
+  }
+  :is(h1, h2, h3) {
+    @apply font-display font-extrabold tracking-tight;
+  }
+  h1 {
+    @apply text-3xl sm:text-4xl;
+  }
+  h2 {
+    @apply text-xl;
+  }
+  :is(button, summary):not(:disabled) {
+    cursor: pointer;
+  }
+  :is(button, input, select, textarea, a, summary):focus-visible {
+    outline: 3px solid var(--color-action);
+    outline-offset: 3px;
+    box-shadow: 0 0 0 3px white;
+  }
+  svg {
+    flex-shrink: 0;
+  }
+  input {
+    accent-color: var(--color-action);
+  }
+  :is(input[type='checkbox'], input[type='radio']) {
+    width: 1rem;
+    height: 1rem;
+  }
+  [hidden] {
+    display: none !important;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::after,
+    *::before {
+      transition-duration: 0s !important;
+      animation: none !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+@layer components {
+  .wrap {
+    @apply mx-auto w-full max-w-page px-5 sm:px-8 lg:px-12;
+  }
+  .panel {
+    @apply rounded-xl border border-line bg-white p-5 sm:p-7;
+  }
+  .stack {
+    @apply grid content-start gap-4;
+  }
+  .fields {
+    @apply grid gap-4 sm:grid-cols-2;
+  }
+  .row {
+    @apply flex flex-wrap items-center gap-2;
+  }
+  .between {
+    @apply flex flex-wrap items-center justify-between gap-2;
+  }
+  .eyebrow {
+    @apply text-xs font-extrabold uppercase tracking-[.16em] text-action;
+  }
+  .muted {
+    @apply text-sm text-muted;
+  }
+  .btn,
+  .primary,
+  .secondary,
+  .link {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-55;
+  }
+  .primary {
+    @apply bg-action text-white enabled:hover:bg-blue-800;
+  }
+  a.primary:hover {
+    @apply bg-blue-800;
+  }
+  .secondary {
+    @apply bg-white border border-line text-ink;
+  }
+  .link {
+    @apply text-action px-0;
+  }
+  .control {
+    @apply min-h-11 w-full rounded-lg border border-line bg-white px-3 text-ink placeholder:text-muted text-base sm:text-sm aria-invalid:border-danger;
+  }
+  textarea.control {
+    @apply py-2;
+  }
+  .section {
+    @apply border-t border-line pt-4;
+  }
+  .headline {
+    @apply font-display text-3xl font-extrabold tracking-[-.035em] leading-tight;
+  }
+  .option {
+    @apply flex items-center gap-2 border border-line rounded-lg p-3 text-sm font-semibold has-checked:border-action has-checked:bg-blue-50;
+  }
+}
+@media print {
+  body {
+    background: white;
+  }
+  header,
+  footer,
+  nav,
+  .no-print {
+    display: none !important;
+  }
+}

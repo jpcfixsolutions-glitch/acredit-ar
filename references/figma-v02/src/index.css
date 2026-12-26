@@ -1,0 +1,107 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap");
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", sans-serif;
+  --font-display: "Manrope", sans-serif;
+  --color-ink: #101d35;
+  --color-navy: #0b1930;
+  --color-action: #2355dd;
+  --color-muted: #526078;
+  --color-line: #dfe5ef;
+  --color-surface: #f5f7fb;
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  body {
+    @apply bg-surface text-ink font-sans;
+  }
+  button:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+
+  :where(a, button, input, select, textarea, summary, [role="button"], [role="tab"]):focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      scroll-behavior: auto !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+@layer base {
+  :focus-visible {
+    outline: 3px solid var(--color-action);
+    outline-offset: 3px;
+  }
+  :is(input, select, textarea, button, summary, a):focus-visible {
+    box-shadow:
+      0 0 0 2px white,
+      0 0 0 5px var(--color-action);
+  }
+  :is(input, select, textarea) {
+    accent-color: var(--color-action);
+  }
+  :is(form, section, article, aside, label, div, fieldset, details) {
+    min-width: 0;
+  }
+  :is(p, h1, h2, h3, button, a, span, strong) {
+    overflow-wrap: anywhere;
+  }
+  [hidden] {
+    display: none;
+  }
+  @media (max-width: 640px) {
+    input:not([type="checkbox"], [type="radio"]),
+    select,
+    textarea {
+      font-size: 1rem !important;
+    }
+  }
+}
+@media (min-width: 1024px) {
+  .compact .rail-label {
+    display: none;
+  }
+  .compact aside a {
+    justify-content: center;
+  }
+}
+.preview #seleccion {
+  position: static;
+}
+.preview header + div {
+  display: flex;
+  flex-direction: column;
+}
+.preview header + div > * {
+  width: 100%;
+}
+.preview > div {
+  padding: 1rem;
+}
+@media print {
+  body {
+    background: white;
+    print-color-adjust: exact;
+  }
+  header.print\:hidden,
+  main h1 {
+    display: none;
+  }
+  main:has(.print\:block) *:has(> .print\:block) > :not(.print\:block) {
+    display: none;
+  }
+}

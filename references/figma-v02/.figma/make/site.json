@@ -1,0 +1,10 @@
+{
+  "description": "Descubrí eventos, comprá y gestioná entradas, y acreditá asistentes con una plataforma integral para compradores, organizadores y equipos de eventos.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}

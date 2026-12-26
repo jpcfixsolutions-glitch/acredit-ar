@@ -1,0 +1,17 @@
+# Unidades, asistentes y formularios
+
+Un perfil compra una orden para un evento. Cada fila order_units reúne línea de cantidad uno y datos declarados de una persona. Un UUID de cliente distingue unidades dentro de la orden y otro UUID interno enlaza el derecho. La categoría se comprueba contra el evento y la etapa contra ambos. No hay un padrón universal de asistentes. Solo el comprador necesita una identidad Auth. No reutilizar su perfil como referencia mutable de una declaración.
+
+Ejemplo ficticio. La cuenta C selecciona U1 y U2 de tipo G y U3 de tipo P. Cambiar el comprador sugerido o quitar U2 conserva U1 y U3 con sus propios datos. Antes de reservar, modificar por UUID y pedir confirmación al quitar datos. Tras congelar, cancelar y volver a cotizar en un solo comando si hay cupo, con nueva orden e historial. Si falla conservar la anterior mientras siga vigente. Después de vender se requiere una operación excepcional auditada.
+
+## Documento e identidad
+
+El sobre cifrado de cada unidad conserva nombre, apellido, documento declarado y solo contactos solicitados. issuer es país emisor y origin_country es procedencia opcional. document_kind se valida contra códigos de la versión del formulario. Admitir documentos internacionales, ceros iniciales, letras y distintas longitudes. Aplicar normalización Unicode y reglas explícitas por emisor y tipo. No borrar puntuación significativa. Versionar la regla y mantenerla estable durante el evento.
+
+Si unique_document está activo, exigir los componentes y calcular document_tag con HMAC de ámbito de evento sobre la representación canónica con longitudes inequívocas. Clave protegida fuera de PostgreSQL. Nunca un hash público de un documento de baja entropía. El índice único parcial usa evento, emisor, tipo y etiqueta para HELD o ALLOCATED. Sin política dejar la etiqueta nula. La función de reserva rechazará omitirla cuando se exija. No cambiar la política a mitad de venta sin revisar colisiones y reconstruir bajo bloqueo. Reprocesar vencidas antes de una reserva para no dejar conflictos artificiales. RELEASED permite volver a comprar. Un reembolso por sí solo no cambia la inscripción. Una entrada utilizada sigue ocupando su lugar.
+
+## Modelo híbrido
+
+Una tabla por valor facilita agregaciones pero multiplica filas y uniones. Un único JSON mutable pierde el significado histórico. Se eligen form_versions inmutables por evento y revisión con definición JSONB validada y respuestas cifradas por unidad. Crear revisión al publicar, seleccionar la última publicada al reservar y referenciarla con FK compuesta. Definición con claves estables, tipo, etiqueta, obligatoriedad, categorías aplicables, ayuda, límites, opciones codificadas, finalidad, clasificación y plazo. No alterar revisiones anteriores ni reutilizar códigos con otro significado.
+
+Zod valida en servidor texto corto y largo con máximos, número decimal exacto y rango, fecha civil ISO válida, opción de lista, conjunto sin repetidos y checkbox booleano. Rechazar claves ajenas y categorías de otro evento. Exportar por revisión y clave, con control de columnas y prevención de fórmulas en CSV. Para informes frecuentes proyectar solo dimensiones autorizadas y mínimas. No indexar todos los valores. Necesidades alimentarias, salud u otros datos sensibles requieren finalidad, base habilitante y plazo específico aprobados antes de habilitarlos. Ver [protección](../security/data-protection.md).

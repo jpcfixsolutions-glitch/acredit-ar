@@ -1,0 +1,12 @@
+{
+  "name": "@acredit/shared",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --emitDeclarationOnly --declaration --outDir dist"
+  },
+  "exports": {
+    "./health": "./src/contracts/health.ts"
+  }
+}

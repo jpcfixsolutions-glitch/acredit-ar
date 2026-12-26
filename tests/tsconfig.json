@@ -1,0 +1,6 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {},
+  "include": ["e2e", "../playwright.config.ts"],
+  "exclude": ["dist", "node_modules", "../reference", "../references"]
+}

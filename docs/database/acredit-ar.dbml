@@ -1,0 +1,717 @@
+Project acredit_ar {
+  database_type: 'PostgreSQL'
+}
+
+// Referencia externa de Supabase. No crear.
+Table auth.users {
+  id uuid [pk]
+}
+
+Table acredit.organizations {
+  id uuid [pk, default: `gen_random_uuid()`]
+  trade_name varchar(160) [not null]
+  legal_name varchar(240) [null]
+  tax_enc bytea [null]
+  country varchar(2) [not null]
+  contact_enc bytea [not null]
+  state varchar(32) [not null, default: `'ACTIVE'`]
+  notes_enc bytea [null]
+  updated_at timestamptz [not null, default: `clock_timestamp()`]
+  created_at timestamptz [not null, default: `clock_timestamp()`]
+  Note: 'Identifica al contratante sin usar su nombre como permiso. Consultar SQL para restricciones de dominio y condicionales.'
+}
+
+Table acredit.profiles {
+  id uuid [pk, default: `gen_random_uuid()`]
+  auth_id uuid [null]
+  first_name varchar(100) [null]
+  last_name varchar(100) [null]
+  phone_enc bytea [null]
+  country varchar(2) [null]
+  state varchar(32) [not null, default: `'ACTIVE'`]
+  updated_at timestamptz [not null, default: `clock_timestamp()`]
+  created_at timestamptz [not null, default: `clock_timestamp()`]
+  indexes {
+    (auth_id) [unique]
+  }
+  Note: 'Conserva al actor aunque se desvincule su identidad. Consultar SQL para restricciones de dominio y condicionales.'
+}
+
+Table acredit.memberships {
+  id uuid [pk, default: `gen_random_uuid()`]
+  organization_id uuid [not null]
+  profile_id uuid [not null]
+  assigned_by uuid [not null]
+  ended_at timestamptz [null]
+  created_at timestamptz [not null, default: `clock_timestamp()`]
+  indexes {
+    (organization_id,profile_id) [unique]
+    (profile_id)
+  }
+  Note: 'Relaciona personas y contratantes sin heredar privilegios. Consultar SQL para restricciones de dominio y condicionales.'
+}
+
+Table acredit.global_roles {
+  id uuid [pk, default: `gen_random_uuid()`]
+  profile_id uuid [not null]
+  role_code varchar(32) [not null]
+  capabilities jsonb [not null]
+  assigned_by uuid [null]
+  expires_at timestamptz [null]
+  revoked_at timestamptz [null]
+  revoked_by uuid [null]
+  created_at timestamptz [not null, default: `clock_timestamp()`]
+  Note: 'Separa identidad de funciones de plataforma. Consultar SQL para restricciones de dominio y condicionales.'
+}
+
+Table acredit.events {
+  id uuid [pk, default: `gen_random_uuid()`]
+  organization_id uuid [not null]
+  public_id uuid [not null, default: `gen_random_uuid()`]
+  slug varchar(140) [not null]
+  title varchar(200) [not null]
+  description text [not null]
+  category varchar(80) [not null]
+  content jsonb [not null]
+  media jsonb [not null]
+  mode varchar(32) [not null]
+  country varchar(2) [null]
+  region varchar(100) [null]
+  city varchar(120) [null]
+  venue varchar(180) [null]
+  address varchar(300) [null]
+  time_zone varchar(80) [not null]
+  starts_at timestamptz [not null]
+  ends_at timestamptz [not null]
+  sales_open timestamptz [not null]
+  sales_close timestamptz [not null]
+  entry_open timestamptz [not null]
+  entry_close timestamptz [not null]
+  currency varchar(3) [not null]
+  purchase_limit integer [not null]
+  hold_seconds integer [not null, default: `900`]
+  unique_document boolean [not null, default: `false`]
+  payment_config jsonb [not null]
+  entry_config jsonb [not null]
+  communication_config jsonb [not null]
+  state varchar(32) [not null, default: `'DRAFT'`]
+  capacity integer [not null]
+  held integer [not null, default: `0`]
+  allocated integer [not null, default: `0`]
+  blocked integer [not null, default: `0`]
+  version bigint [not null, default: `1`]
+  created_by uuid [not null]
+  updated_at timestamptz [not null, default: `clock_timestamp()`]
+  created_at timestamptz [not null, default: `clock_timestamp()`]
+  indexes {
+    (id,currency) [unique]
+    (slug) [unique]
+    (public_id) [unique]
+    (organization_id,id) [unique]
+    (organization_id,starts_at)
+  }
+  Note: 'Delimita el evento y serializa su aforo. Consultar SQL para restricciones de dominio y condicionales.'
+}
+
+Table acredit.event_access {
+  id uuid [pk, default: `gen_random_uuid()`]
+  event_id uuid [not null]
+  profile_id uuid [not null]
+  role_code varchar(32) [not null]
+  capabilities jsonb [not null]
+  contact_enc bytea [null]
+  assigned_by uuid [not null]
+  expires_at timestamptz [null]
+  revoked_at timestamptz [null]
+  revoked_by uuid [null]
+  created_at timestamptz [not null, default: `clock_timestamp()`]
+  Note: 'Concede una función específica a una persona en un evento. Consultar SQL para restricciones de dominio y condicionales.'
+}
+
+Table acredit.form_versions {
+  id uuid [pk, default: `gen_random_uuid()`]
+  event_id uuid [not null]
+  revision integer [not null]
+  definition jsonb [not null]
+  published_at timestamptz [null]
+  created_by uuid [not null]
+  created_at timestamptz [not null, default: `clock_timestamp()`]
+  indexes {
+    (event_id,revision) [unique]
+  }
+  Note: 'Congela definiciones y validaciones históricas del formulario. Consultar SQL para restricciones de dominio y condicionales.'
+}
+
+Table acredit.ticket_types {
+  id uuid [pk, default: `gen_random_uuid()`]
+  event_id uuid [not null]
+  name varchar(100) [not null]
+  description text [null]
+  enabled boolean [not null, default: `true`]
+  position integer [not null, default: `0`]
+  purchase_limit integer [null]
+  rules jsonb [not null]
+  base_minor bigint [not null]
+  capacity integer [null]
+  held integer [not null, default: `0`]
+  allocated integer [not null, default: `0`]
+  blocked integer [not null, default: `0`]
+  updated_at timestamptz [not null, default: `clock_timestamp()`]
+  created_at timestamptz [not null, default: `clock_timestamp()`]
+  indexes {
+    (event_id,id) [unique]
+    (event_id,name) [unique]
+  }
+  Note: 'Distingue categorías configurables y su límite local. Consultar SQL para restricciones de dominio y condicionales.'
+}
+
+Table acredit.price_stages {
+  id uuid [pk, default: `gen_random_uuid()`]
+  event_id uuid [not null]
+  type_id uuid [not null]
+  name varchar(100) [not null]
+  starts_at timestamptz [not null]
+  ends_at timestamptz [not null]
+  price_minor bigint [not null]
+  enabled boolean [not null, default: `true`]
+  capacity integer [null]
+  held integer [not null, default: `0`]
+  allocated integer [not null, default: `0`]
+  blocked integer [not null, default: `0`]
+  created_at timestamptz [not null, default: `clock_timestamp()`]
+  indexes {
+    (event_id,type_id,id) [unique]
+  }
+  Note: 'Fija un precio y cupo opcional por categoría e intervalo. Consultar SQL para restricciones de dominio y condicionales.'
+}
+
+Table acredit.inventory_blocks {
+  id uuid [pk, default: `gen_random_uuid()`]
+  event_id uuid [not null]
+  type_id uuid [null]
+  stage_id uuid [null]
+  quantity integer [not null]
+  reason varchar(180) [not null]
+  actor_id uuid [not null]
+  expires_at timestamptz [null]
+  released_at timestamptz [null]
+  created_at timestamptz [not null, default: `clock_timestamp()`]
+  Note: 'Identifica bloqueos reversibles sin ventas ficticias. Consultar SQL para restricciones de dominio y condicionales.'
+}
+
+Table acredit.commercial_terms {
+  id uuid [pk, default: `gen_random_uuid()`]
+  event_id uuid [not null]
+  revision integer [not null]
+  rate_ppm integer [not null]
+  unit_minor bigint [not null]
+  event_minor bigint [not null]
+  fee_payer varchar(32) [not null]
+  basis varchar(32) [not null]
+  policy jsonb [not null]
+  effective_at timestamptz [not null]
+  created_by uuid [not null]
+  created_at timestamptz [not null, default: `clock_timestamp()`]
+  indexes {
+    (event_id,revision) [unique]
+    (event_id,effective_at) [unique]
+  }
+  Note: 'Versiona las bases y condiciones comerciales propuestas por evento. Consultar SQL para restricciones de dominio y condicionales.'
+}
+
+Table acredit.orders {
+  id uuid [pk, default: `gen_random_uuid()`]
+  event_id uuid [not null]
+  buyer_id uuid [not null]
+  buyer_enc bytea [null]
+  form_revision integer [not null]
+  reference uuid [not null, default: `gen_random_uuid()`]
+  terms_revision integer [null]
+  origin varchar(32) [not null]
+  state varchar(32) [not null, default: `'OPEN'`]
+  reservation_state varchar(32) [not null, default: `'ACTIVE'`]
+  expires_at timestamptz [not null]
+  reservation_closed_at timestamptz [null]
+  currency varchar(3) [not null]
+  subtotal_minor bigint [not null]
+  discount_minor bigint [not null, default: `0`]
+  fee_minor bigint [not null, default: `0`]
+  total_minor bigint [not null]
+  event_snapshot jsonb [not null]
+  created_at timestamptz [not null, default: `clock_timestamp()`]
+  indexes {
+    (event_id,id) [unique]
+    (reference) [unique]
+    (buyer_id,created_at,id)
+    (event_id,created_at,id)
+  }
+  Note: 'Agrupa la reserva y la cotización inmutable de un comprador. Consultar SQL para restricciones de dominio y condicionales.'
+}
+
+Table acredit.order_units {
+  id uuid [pk, default: `gen_random_uuid()`]
+  event_id uuid [not null]
+  order_id uuid [not null]
+  type_id uuid [not null]
+  stage_id uuid [null]
+  client_unit_id uuid [not null]
+  type_label varchar(100) [not null]
+  stage_label varchar(100) [null]
+  state varchar(32) [not null, default: `'HELD'`]
+  attendee_enc bytea [null]
+  issuer varchar(2) [null]
+  document_kind varchar(40) [null]
+  document_tag bytea [null]
+  answers_enc bytea [null]
+  origin_country varchar(2) [null]
+  subtotal_minor bigint [not null]
+  discount_minor bigint [not null, default: `0`]
+  fee_minor bigint [not null, default: `0`]
+  total_minor bigint [not null]
+  released_at timestamptz [null]
+  created_at timestamptz [not null, default: `clock_timestamp()`]
+  indexes {
+    (order_id,id) [unique]
+    (order_id,client_unit_id) [unique]
+    (event_id,id) [unique]
+    (event_id,type_id,stage_id,state)
+  }
+  Note: 'Representa una entrada nominal y su asistente sin dependencia del índice. Consultar SQL para restricciones de dominio y condicionales.'
+}
+
+Table acredit.payment_attempts {
+  id uuid [pk, default: `gen_random_uuid()`]
+  order_id uuid [not null]
+  rail varchar(32) [not null]
+  provider varchar(48) [not null]
+  account_ref varchar(100) [not null]
+  request_ref uuid [not null, default: `gen_random_uuid()`]
+  representative_id uuid [null]
+  state varchar(32) [not null, default: `'CREATED'`]
+  updated_at timestamptz [not null, default: `clock_timestamp()`]
+  created_at timestamptz [not null, default: `clock_timestamp()`]
+  indexes {
+    (request_ref) [unique]
+    (order_id,id,provider,account_ref) [unique]
+  }
+  Note: 'Registra una intención digital o una cobranza presencial, aun sin éxito. Consultar SQL para restricciones de dominio y condicionales.'
+}
+
+Table acredit.payment_webhooks {
+  id uuid [pk, default: `gen_random_uuid()`]
+  provider varchar(48) [not null]
+  account_ref varchar(100) [not null]
+  message_ref varchar(180) [not null]
+  operation_ref varchar(180) [not null]
+  payload_digest bytea [not null]
+  state varchar(32) [not null, default: `'RECEIVED'`]
+  processed_at timestamptz [null]
+  next_at timestamptz [not null, default: `clock_timestamp()`]
+  attempts integer [not null, default: `0`]
+  lease_until timestamptz [null]
+  lease_id uuid [null]
+  created_at timestamptz [not null, default: `clock_timestamp()`]
+  indexes {
+    (provider,account_ref,message_ref) [unique]
+  }
+  Note: 'Recibe avisos autenticados aunque todavía no se conozca la orden. Consultar SQL para restricciones de dominio y condicionales.'
+}
+
+Table acredit.payments {
+  id uuid [pk, default: `gen_random_uuid()`]
+  order_id uuid [not null]
+  attempt_id uuid [not null]
+  provider varchar(48) [not null]
+  account_ref varchar(100) [not null]
+  operation_ref varchar(180) [not null]
+  amount_minor bigint [not null]
+  currency varchar(3) [not null]
+  provider_fee_minor bigint [null]
+  settlement_minor bigint [null]
+  settlement_currency varchar(3) [null]
+  effective_at timestamptz [not null]
+  applied_at timestamptz [null]
+  state varchar(32) [not null, default: `'UNAPPLIED'`]
+  created_at timestamptz [not null, default: `clock_timestamp()`]
+  indexes {
+    (order_id,id) [unique]
+    (provider,account_ref,operation_ref) [unique]
+    (order_id,attempt_id)
+    (effective_at,id)
+  }
+  Note: 'Conserva cada cobro confirmado y distingue el único aplicado. Consultar SQL para restricciones de dominio y condicionales.'
+}
+
+Table acredit.refund_requests {
+  id uuid [pk, default: `gen_random_uuid()`]
+  order_id uuid [not null]
+  payment_id uuid [not null]
+  requested_by uuid [not null]
+  request_key uuid [not null]
+  amount_minor bigint [not null]
+  state varchar(32) [not null, default: `'REQUESTED'`]
+  decided_by uuid [null]
+  decided_at timestamptz [null]
+  decision_reason varchar(180) [null]
+  created_at timestamptz [not null, default: `clock_timestamp()`]
+  indexes {
+    (requested_by,request_key) [unique]
+    (id,payment_id) [unique]
+    (order_id,id) [unique]
+  }
+  Note: 'Separa la decisión administrativa de la operación monetaria. Consultar SQL para restricciones de dominio y condicionales.'
+}
+
+Table acredit.refund_units {
+  id uuid [pk, default: `gen_random_uuid()`]
+  order_id uuid [not null]
+  refund_id uuid [not null]
+  unit_id uuid [not null]
+  amount_minor bigint [not null]
+  cancel_ticket boolean [not null]
+  created_at timestamptz [not null, default: `clock_timestamp()`]
+  indexes {
+    (refund_id,unit_id) [unique]
+    (unit_id)
+  }
+  Note: 'Identifica exactamente los derechos e importes incluidos en la solicitud. Consultar SQL para restricciones de dominio y condicionales.'
+}
+
+Table acredit.payment_adjustments {
+  id uuid [pk, default: `gen_random_uuid()`]
+  payment_id uuid [not null]
+  refund_id uuid [null]
+  kind varchar(32) [not null]
+  amount_minor bigint [not null]
+  request_ref uuid [not null, default: `gen_random_uuid()`]
+  external_ref varchar(180) [null]
+  state varchar(32) [not null, default: `'PENDING'`]
+  effective_at timestamptz [null]
+  actor_id uuid [null]
+  reason varchar(160) [not null]
+  created_at timestamptz [not null, default: `clock_timestamp()`]
+  indexes {
+    (request_ref) [unique]
+    (payment_id,external_ref) [unique]
+    (payment_id,state)
+  }
+  Note: 'Distingue devoluciones y controversias con movimiento compensatorio. Consultar SQL para restricciones de dominio y condicionales.'
+}
+
+Table acredit.payment_incidents {
+  id uuid [pk, default: `gen_random_uuid()`]
+  payment_id uuid [null]
+  webhook_id uuid [null]
+  reason varchar(80) [not null]
+  state varchar(32) [not null, default: `'OPEN'`]
+  resolved_by uuid [null]
+  resolved_at timestamptz [null]
+  outcome varchar(240) [null]
+  created_at timestamptz [not null, default: `clock_timestamp()`]
+  Note: 'Retiene diferencias de conciliación hasta su resolución explícita. Consultar SQL para restricciones de dominio y condicionales.'
+}
+
+Table acredit.tickets {
+  id uuid [pk, default: `gen_random_uuid()`]
+  event_id uuid [not null]
+  unit_id uuid [not null]
+  public_id uuid [not null, default: `gen_random_uuid()`]
+  state varchar(32) [not null, default: `'VALID'`]
+  used_at timestamptz [null]
+  cancelled_at timestamptz [null]
+  cancellation_reason varchar(160) [null]
+  created_at timestamptz [not null, default: `clock_timestamp()`]
+  indexes {
+    (unit_id) [unique]
+    (public_id) [unique]
+    (event_id,id) [unique]
+    (event_id,state)
+  }
+  Note: 'Materializa un derecho por unidad con identidad pública independiente. Consultar SQL para restricciones de dominio y condicionales.'
+}
+
+Table acredit.ticket_credentials {
+  id uuid [pk, default: `gen_random_uuid()`]
+  ticket_id uuid [not null]
+  generation integer [not null]
+  qr_digest bytea [not null]
+  manual_digest bytea [not null]
+  material_enc bytea [null]
+  revoked_at timestamptz [null]
+  created_at timestamptz [not null, default: `clock_timestamp()`]
+  indexes {
+    (ticket_id,generation) [unique]
+    (qr_digest) [unique]
+    (manual_digest) [unique]
+  }
+  Note: 'Rota QR y código alternativo como un par por entrada. Consultar SQL para restricciones de dominio y condicionales.'
+}
+
+Table acredit.checkins {
+  id uuid [pk, default: `gen_random_uuid()`]
+  event_id uuid [not null]
+  ticket_id uuid [null]
+  operator_id uuid [not null]
+  method varchar(32) [not null]
+  result varchar(32) [not null]
+  request_id uuid [not null]
+  reversed_at timestamptz [null]
+  reversed_by uuid [null]
+  reason varchar(160) [null]
+  created_at timestamptz [not null, default: `clock_timestamp()`]
+  indexes {
+    (operator_id,request_id) [unique]
+    (event_id,created_at,id)
+  }
+  Note: 'Distingue intentos, ingreso efectivo y reversión por supervisor. Consultar SQL para restricciones de dominio y condicionales.'
+}
+
+Table acredit.notifications {
+  id uuid [pk, default: `gen_random_uuid()`]
+  order_id uuid [not null]
+  channel varchar(32) [not null]
+  purpose varchar(32) [not null]
+  generation integer [not null, default: `1`]
+  state varchar(32) [not null, default: `'QUEUED'`]
+  next_at timestamptz [not null, default: `clock_timestamp()`]
+  lease_until timestamptz [null]
+  lease_id uuid [null]
+  attempt_count integer [not null, default: `0`]
+  max_attempts integer [not null, default: `6`]
+  sent_at timestamptz [null]
+  delivered_at timestamptz [null]
+  created_at timestamptz [not null, default: `clock_timestamp()`]
+  indexes {
+    (order_id,channel,purpose,generation) [unique]
+  }
+  Note: 'Representa la tarea duradera para un canal y una entrega. Consultar SQL para restricciones de dominio y condicionales.'
+}
+
+Table acredit.notification_attempts {
+  id uuid [pk, default: `gen_random_uuid()`]
+  notification_id uuid [not null]
+  attempt_no integer [not null]
+  provider varchar(48) [not null]
+  remote_id varchar(180) [null]
+  outcome varchar(32) [not null]
+  error_code varchar(64) [null]
+  finished_at timestamptz [null]
+  created_at timestamptz [not null, default: `clock_timestamp()`]
+  indexes {
+    (notification_id,attempt_no) [unique]
+  }
+  Note: 'Registra resultados técnicos por intento sin copiar el mensaje. Consultar SQL para restricciones de dominio y condicionales.'
+}
+
+Table acredit.report_share_links {
+  id uuid [pk, default: `gen_random_uuid()`]
+  event_id uuid [not null]
+  label varchar(120) [not null]
+  recipient_enc bytea [null]
+  token_digest bytea [not null]
+  capabilities jsonb [not null]
+  created_by uuid [not null]
+  expires_at timestamptz [not null]
+  revoked_at timestamptz [null]
+  revoked_by uuid [null]
+  version integer [not null, default: `1`]
+  created_at timestamptz [not null, default: `clock_timestamp()`]
+  indexes {
+    (event_id,id) [unique]
+    (token_digest) [unique]
+    (event_id,created_at)
+  }
+  Note: 'Autoriza un destinatario y subconjunto concreto de métricas. Consultar SQL para restricciones de dominio y condicionales.'
+}
+
+Table acredit.report_access_sessions {
+  id uuid [pk, default: `gen_random_uuid()`]
+  link_id uuid [not null]
+  link_version integer [not null]
+  session_digest bytea [not null]
+  challenge_digest bytea [null]
+  attempts integer [not null, default: `0`]
+  challenge_expires_at timestamptz [not null]
+  verified_at timestamptz [null]
+  expires_at timestamptz [not null]
+  revoked_at timestamptz [null]
+  created_at timestamptz [not null, default: `clock_timestamp()`]
+  indexes {
+    (session_digest) [unique]
+    (expires_at)
+  }
+  Note: 'Aísla cada desafío y sesión verificada del enlace. Consultar SQL para restricciones de dominio y condicionales.'
+}
+
+Table acredit.report_access_logs {
+  id uuid [pk, default: `gen_random_uuid()`]
+  event_id uuid [not null]
+  link_id uuid [null]
+  viewer_id uuid [null]
+  action varchar(32) [not null]
+  result varchar(32) [not null]
+  request_id uuid [not null]
+  scope_digest bytea [not null]
+  created_at timestamptz [not null, default: `clock_timestamp()`]
+  indexes {
+    (event_id,created_at,id)
+    (created_at)
+  }
+  Note: 'Separa la telemetría de informes del historial comercial. Consultar SQL para restricciones de dominio y condicionales.'
+}
+
+Table acredit.command_receipts {
+  id uuid [pk, default: `gen_random_uuid()`]
+  actor_id uuid [not null]
+  operation varchar(64) [not null]
+  command_key uuid [not null]
+  input_digest bytea [not null]
+  resource_id uuid [not null]
+  result_code varchar(48) [not null]
+  expires_at timestamptz [not null]
+  created_at timestamptz [not null, default: `clock_timestamp()`]
+  indexes {
+    (actor_id,operation,command_key) [unique]
+    (expires_at)
+  }
+  Note: 'Distingue reintentos de nuevos comandos con huella y resultado mínimo. Consultar SQL para restricciones de dominio y condicionales.'
+}
+
+Table acredit.audit_entries {
+  id uuid [pk, default: `gen_random_uuid()`]
+  organization_id uuid [null]
+  event_id uuid [null]
+  actor_id uuid [null]
+  service varchar(60) [null]
+  action varchar(80) [not null]
+  resource_type varchar(64) [not null]
+  resource_id uuid [not null]
+  request_id uuid [not null]
+  result varchar(32) [not null]
+  reason varchar(180) [null]
+  before_data jsonb [null]
+  after_data jsonb [null]
+  created_at timestamptz [not null, default: `clock_timestamp()`]
+  indexes {
+    (event_id,created_at,id)
+    (resource_type,resource_id,created_at)
+    (created_at)
+  }
+  Note: 'Registra actor, motivo y cambio permitido de solo por inserción. Consultar SQL para restricciones de dominio y condicionales.'
+}
+
+Table acredit.cash_movements {
+  id uuid [pk, default: `gen_random_uuid()`]
+  event_id uuid [not null]
+  currency varchar(3) [not null]
+  representative_id uuid [not null]
+  receiver_id uuid [not null]
+  delivered_by uuid [not null]
+  kind varchar(32) [not null]
+  amount_minor bigint [not null]
+  difference_minor bigint [not null]
+  reference uuid [not null]
+  correction_of uuid [null]
+  received_at timestamptz [not null]
+  note varchar(240) [null]
+  created_at timestamptz [not null, default: `clock_timestamp()`]
+  indexes {
+    (reference) [unique]
+    (event_id,currency,representative_id,id) [unique]
+    (event_id,representative_id,received_at)
+  }
+  Note: 'Registra entregas y correcciones de efectivo sin volver a registrar la venta. Consultar SQL para restricciones de dominio y condicionales.'
+}
+
+Table acredit.settlement_entries {
+  id uuid [pk, default: `gen_random_uuid()`]
+  event_id uuid [not null]
+  currency varchar(3) [not null]
+  terms_revision integer [not null]
+  order_id uuid [null]
+  kind varchar(32) [not null]
+  amount_minor bigint [not null]
+  source_key varchar(160) [not null]
+  posted_at timestamptz [not null]
+  posted_by uuid [not null]
+  reason varchar(180) [not null]
+  created_at timestamptz [not null, default: `clock_timestamp()`]
+  indexes {
+    (event_id,source_key) [unique]
+    (event_id,posted_at)
+  }
+  Note: 'Registra partidas de liquidación adicionales sin duplicar ventas ni devoluciones. Consultar SQL para restricciones de dominio y condicionales.'
+}
+
+Ref: auth.users.id - acredit.profiles.auth_id [delete: set null, update: restrict]
+Ref: acredit.memberships.organization_id > acredit.organizations.id [delete: restrict, update: restrict]
+Ref: acredit.memberships.profile_id > acredit.profiles.id [delete: restrict, update: restrict]
+Ref: acredit.memberships.assigned_by > acredit.profiles.id [delete: restrict, update: restrict]
+Ref: acredit.global_roles.profile_id > acredit.profiles.id [delete: restrict, update: restrict]
+Ref: acredit.global_roles.assigned_by > acredit.profiles.id [delete: restrict, update: restrict]
+Ref: acredit.global_roles.revoked_by > acredit.profiles.id [delete: restrict, update: restrict]
+Ref: acredit.events.organization_id > acredit.organizations.id [delete: restrict, update: restrict]
+Ref: acredit.events.created_by > acredit.profiles.id [delete: restrict, update: restrict]
+Ref: acredit.event_access.event_id > acredit.events.id [delete: restrict, update: restrict]
+Ref: acredit.event_access.profile_id > acredit.profiles.id [delete: restrict, update: restrict]
+Ref: acredit.event_access.assigned_by > acredit.profiles.id [delete: restrict, update: restrict]
+Ref: acredit.event_access.revoked_by > acredit.profiles.id [delete: restrict, update: restrict]
+Ref: acredit.form_versions.event_id > acredit.events.id [delete: restrict, update: restrict]
+Ref: acredit.form_versions.created_by > acredit.profiles.id [delete: restrict, update: restrict]
+Ref: acredit.ticket_types.event_id > acredit.events.id [delete: restrict, update: restrict]
+Ref: acredit.price_stages.(event_id,type_id) > acredit.ticket_types.(event_id,id) [delete: restrict, update: restrict]
+Ref: acredit.inventory_blocks.event_id > acredit.events.id [delete: restrict, update: restrict]
+Ref: acredit.inventory_blocks.(event_id,type_id) > acredit.ticket_types.(event_id,id) [delete: restrict, update: restrict]
+Ref: acredit.inventory_blocks.(event_id,type_id,stage_id) > acredit.price_stages.(event_id,type_id,id) [delete: restrict, update: restrict]
+Ref: acredit.inventory_blocks.actor_id > acredit.profiles.id [delete: restrict, update: restrict]
+Ref: acredit.commercial_terms.event_id > acredit.events.id [delete: restrict, update: restrict]
+Ref: acredit.commercial_terms.created_by > acredit.profiles.id [delete: restrict, update: restrict]
+Ref: acredit.orders.(event_id,currency) > acredit.events.(id,currency) [delete: restrict, update: restrict]
+Ref: acredit.orders.(event_id,terms_revision) > acredit.commercial_terms.(event_id,revision) [delete: restrict, update: restrict]
+Ref: acredit.orders.(event_id,form_revision) > acredit.form_versions.(event_id,revision) [delete: restrict, update: restrict]
+Ref: acredit.orders.buyer_id > acredit.profiles.id [delete: restrict, update: restrict]
+Ref: acredit.order_units.(event_id,order_id) > acredit.orders.(event_id,id) [delete: restrict, update: restrict]
+Ref: acredit.order_units.(event_id,type_id) > acredit.ticket_types.(event_id,id) [delete: restrict, update: restrict]
+Ref: acredit.order_units.(event_id,type_id,stage_id) > acredit.price_stages.(event_id,type_id,id) [delete: restrict, update: restrict]
+Ref: acredit.payment_attempts.order_id > acredit.orders.id [delete: restrict, update: restrict]
+Ref: acredit.payment_attempts.representative_id > acredit.profiles.id [delete: restrict, update: restrict]
+Ref: acredit.payments.(order_id,attempt_id,provider,account_ref) > acredit.payment_attempts.(order_id,id,provider,account_ref) [delete: restrict, update: restrict]
+Ref: acredit.refund_requests.(order_id,payment_id) > acredit.payments.(order_id,id) [delete: restrict, update: restrict]
+Ref: acredit.refund_requests.requested_by > acredit.profiles.id [delete: restrict, update: restrict]
+Ref: acredit.refund_requests.decided_by > acredit.profiles.id [delete: restrict, update: restrict]
+Ref: acredit.refund_units.(order_id,refund_id) > acredit.refund_requests.(order_id,id) [delete: restrict, update: restrict]
+Ref: acredit.refund_units.(order_id,unit_id) > acredit.order_units.(order_id,id) [delete: restrict, update: restrict]
+Ref: acredit.payment_adjustments.payment_id > acredit.payments.id [delete: restrict, update: restrict]
+Ref: acredit.payment_adjustments.(refund_id,payment_id) > acredit.refund_requests.(id,payment_id) [delete: restrict, update: restrict]
+Ref: acredit.payment_adjustments.actor_id > acredit.profiles.id [delete: restrict, update: restrict]
+Ref: acredit.payment_incidents.payment_id > acredit.payments.id [delete: restrict, update: restrict]
+Ref: acredit.payment_incidents.webhook_id > acredit.payment_webhooks.id [delete: restrict, update: restrict]
+Ref: acredit.payment_incidents.resolved_by > acredit.profiles.id [delete: restrict, update: restrict]
+Ref: acredit.tickets.(event_id,unit_id) > acredit.order_units.(event_id,id) [delete: restrict, update: restrict]
+Ref: acredit.ticket_credentials.ticket_id > acredit.tickets.id [delete: restrict, update: restrict]
+Ref: acredit.checkins.event_id > acredit.events.id [delete: restrict, update: restrict]
+Ref: acredit.checkins.(event_id,ticket_id) > acredit.tickets.(event_id,id) [delete: restrict, update: restrict]
+Ref: acredit.checkins.operator_id > acredit.profiles.id [delete: restrict, update: restrict]
+Ref: acredit.checkins.reversed_by > acredit.profiles.id [delete: restrict, update: restrict]
+Ref: acredit.notifications.order_id > acredit.orders.id [delete: restrict, update: restrict]
+Ref: acredit.notification_attempts.notification_id > acredit.notifications.id [delete: restrict, update: restrict]
+Ref: acredit.report_share_links.event_id > acredit.events.id [delete: restrict, update: restrict]
+Ref: acredit.report_share_links.created_by > acredit.profiles.id [delete: restrict, update: restrict]
+Ref: acredit.report_share_links.revoked_by > acredit.profiles.id [delete: restrict, update: restrict]
+Ref: acredit.report_access_sessions.link_id > acredit.report_share_links.id [delete: restrict, update: restrict]
+Ref: acredit.report_access_logs.event_id > acredit.events.id [delete: restrict, update: restrict]
+Ref: acredit.report_access_logs.(event_id,link_id) > acredit.report_share_links.(event_id,id) [delete: restrict, update: restrict]
+Ref: acredit.report_access_logs.viewer_id > acredit.profiles.id [delete: restrict, update: restrict]
+Ref: acredit.command_receipts.actor_id > acredit.profiles.id [delete: restrict, update: restrict]
+Ref: acredit.audit_entries.organization_id > acredit.organizations.id [delete: restrict, update: restrict]
+Ref: acredit.audit_entries.(organization_id,event_id) > acredit.events.(organization_id,id) [delete: restrict, update: restrict]
+Ref: acredit.audit_entries.actor_id > acredit.profiles.id [delete: restrict, update: restrict]
+Ref: acredit.cash_movements.(event_id,currency) > acredit.events.(id,currency) [delete: restrict, update: restrict]
+Ref: acredit.cash_movements.representative_id > acredit.profiles.id [delete: restrict, update: restrict]
+Ref: acredit.cash_movements.receiver_id > acredit.profiles.id [delete: restrict, update: restrict]
+Ref: acredit.cash_movements.delivered_by > acredit.profiles.id [delete: restrict, update: restrict]
+Ref: acredit.cash_movements.(event_id,currency,representative_id,correction_of) > acredit.cash_movements.(event_id,currency,representative_id,id) [delete: restrict, update: restrict]
+Ref: acredit.settlement_entries.(event_id,currency) > acredit.events.(id,currency) [delete: restrict, update: restrict]
+Ref: acredit.settlement_entries.(event_id,terms_revision) > acredit.commercial_terms.(event_id,revision) [delete: restrict, update: restrict]
+Ref: acredit.settlement_entries.(event_id,order_id) > acredit.orders.(event_id,id) [delete: restrict, update: restrict]
+Ref: acredit.settlement_entries.posted_by > acredit.profiles.id [delete: restrict, update: restrict]

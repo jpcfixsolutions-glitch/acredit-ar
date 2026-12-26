@@ -1,0 +1,13 @@
+# Trazabilidad
+
+| Fuente               | Grano y finalidad                                                                                                                                                                          |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Registro HTTP        | Solicitud, resultado, categoría, tiempo y correlación. Sin cuerpo, token, documento ni URL recibida                                                                                        |
+| audit_entries        | Acción y recurso por actor o servicio, organización y evento cuando correspondan, hora, motivo, solicitud, resultado y cambios permitidos                                                  |
+| Cobros y ajustes     | Hecho financiero verificable con moneda y referencia. Un registro de auditoría no sustituye el asiento                                                                                     |
+| Historial de estados | Cambio anterior y siguiente en audit_entries en la misma transacción. Cada intento, ingreso y devolución conserva además su propia fila                                                    |
+| report_access_logs   | Accesos o denegaciones de estadísticas por evento, destinatario indirecto, alcance efectivo y solicitud. Las consultas anónimas sin contexto verificable solo producen contadores de abuso |
+
+Auditar altas, publicación, pausa, cancelación, cierres, cambios de precio, cupo y fechas, creación y revocación de permisos, cobros, conciliación, devolución, contracargo, emisión excepcional, bloqueo, cancelación, reenvío, rotación, ingreso y reversión, generación y revocación de enlaces y descargas. Motivos y campos anteriores/posteriores mediante esquemas de lista permitida por acción. Evitar copiar JSON de entrada o incluir PII en texto libre. Un rechazo que revierte la transacción se registra aparte, sin afirmar éxito.
+
+La escritura de éxito forma parte del commit sensible. Permitir solo inserción mediante función restringida. Denegar UPDATE y DELETE al personal y a los procesos ordinarios. Exportaciones con aprobación y registro, reloj de base y correlación por UUID. Un propietario físico podría alterar datos. Si se requiere evidencia frente a ese adversario, usar archivo externo inmutable con verificación de entregas y acceso separado. La política de [retención](../security/data-protection.md) rige purgas y bloqueos legales. Referencia de [registro seguro de OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html).

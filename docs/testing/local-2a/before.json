@@ -1,0 +1,54 @@
+{
+  "prior": true,
+  "sha256": "4f8157af684a15485a849d92345f4783d2665d0e5c4ea791ef0713125e668fb3",
+  "engine": "17.12",
+  "catalogue": {
+    "tables": 27,
+    "columns": 331,
+    "indexes": 99,
+    "forced_rls": 27
+  },
+  "constraints": [
+    {
+      "contype": "c",
+      "n": 120
+    },
+    {
+      "contype": "f",
+      "n": 53
+    },
+    {
+      "contype": "p",
+      "n": 27
+    },
+    {
+      "contype": "u",
+      "n": 34
+    },
+    {
+      "contype": "x",
+      "n": 1
+    }
+  ],
+  "cases": {
+    "negativeCapacity": "23514",
+    "foreignCategory": "23503",
+    "foreignOrder": "23503",
+    "foreignOrganization": "23503",
+    "deleteClient": "23503",
+    "overlappingStages": "23P01",
+    "orphan": "ACCEPTED",
+    "currencyOrder": "ACCEPTED",
+    "missingTag": "ACCEPTED",
+    "cashWithoutGrant": "ACCEPTED",
+    "wrongPaidAmount": "ACCEPTED",
+    "wrongPaidCurrency": "ACCEPTED",
+    "unpaidTicket": "ACCEPTED",
+    "excessReservations": "ACCEPTED",
+    "excessRefunds": "ACCEPTED",
+    "changeSnapshot": "ACCEPTED",
+    "duplicateTag": "23505",
+    "unlinkAuth": "ACCEPTED"
+  },
+  "stopped": true
+}

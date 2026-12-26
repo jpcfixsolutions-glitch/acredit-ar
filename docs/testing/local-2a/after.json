@@ -1,0 +1,203 @@
+{
+  "prior": false,
+  "sha256": "4811e1153125e64181637cf6369870fcab808d65e7d960b36d7137540d4d2414",
+  "engine": "17.12",
+  "catalogue": {
+    "tables": 32,
+    "columns": 389,
+    "indexes": 123,
+    "forced_rls": 32
+  },
+  "constraints": [
+    {
+      "contype": "c",
+      "n": 142
+    },
+    {
+      "contype": "f",
+      "n": 72
+    },
+    {
+      "contype": "p",
+      "n": 32
+    },
+    {
+      "contype": "t",
+      "n": 6
+    },
+    {
+      "contype": "u",
+      "n": 44
+    },
+    {
+      "contype": "x",
+      "n": 1
+    }
+  ],
+  "cases": {
+    "negativeCapacity": "23514",
+    "foreignCategory": "23503",
+    "foreignOrder": "23503",
+    "foreignOrganization": "23503",
+    "deleteClient": "23503",
+    "overlappingStages": "23P01",
+    "orphan": "23514",
+    "currencyOrder": "23503",
+    "missingTag": "23514",
+    "cashWithoutGrant": "23514",
+    "wrongPaidAmount": "23514",
+    "wrongPaidCurrency": "23514",
+    "unpaidTicket": "23514",
+    "excessReservations": "23514",
+    "excessRefunds": "23514",
+    "changeSnapshot": "23514",
+    "duplicateTag": "23505",
+    "unlinkAuth": "ACCEPTED",
+    "wrongUnit": "23503",
+    "unauthorizedDecision": "23514",
+    "secondApplied": "23505",
+    "deletePayment": "23514",
+    "wrongEventTicket": "23503",
+    "revokedCashier": "23514",
+    "typeLimit": "23514",
+    "reduceBelowSold": "23514",
+    "blocked": "23514",
+    "expired": "23514",
+    "wrongOperator": "23514",
+    "missingScan": "23514",
+    "reversalWithoutPostedDebit": "23514",
+    "lateChargeReturnWithoutProof": "23514",
+    "lateChargeReviewed": "ACCEPTED",
+    "duplicateReceipt": "23505",
+    "foreignCorrection": "23503",
+    "editReceipt": "23514",
+    "duplicateEventFee": "23505"
+  },
+  "rls": {
+    "denied": 0,
+    "seen": 1,
+    "cross": 0
+  },
+  "race": {
+    "requests": 500,
+    "poolLimit": 10,
+    "connections": 10,
+    "success": 1,
+    "unavailable": 499,
+    "unexpected": 0,
+    "elapsedMs": 731.47,
+    "deadlocks": 0,
+    "retries": 0,
+    "snapshot": {
+      "capacity": 1,
+      "held": 1,
+      "allocated": 0,
+      "blocked": 0,
+      "type_held": 1,
+      "reservations": 1,
+      "units": 1
+    },
+    "consistent": true
+  },
+  "channels": ["23514", "sold"],
+  "twoRefunds": ["23514", "reserved"],
+  "scans": ["ADMITTED", "USED"],
+  "partial": {
+    "total": 5,
+    "retained": 3,
+    "cancelled": 2,
+    "allocated": 3
+  },
+  "cash": {
+    "movements": 3,
+    "received": 100,
+    "sale": 100
+  },
+  "reconciliation": {
+    "inventory": 0,
+    "rights": 0,
+    "payments": 0,
+    "attendees": 0,
+    "admissions": 0,
+    "cash": 0,
+    "delivery": 0,
+    "refunds": 0,
+    "cancellations": 0
+  },
+  "driftDetected": true,
+  "plans": {
+    "catalogue": {
+      "ms": 0.109,
+      "rows": 20,
+      "hits": 4,
+      "reads": 0,
+      "nodes": ["Limit", "Index Scan events_ix2"]
+    },
+    "detail": {
+      "ms": 0.142,
+      "rows": 2,
+      "hits": 5,
+      "reads": 0,
+      "nodes": [
+        "Nested Loop",
+        "Index Scan events_slug_key",
+        "Bitmap Heap Scan ticket_types",
+        "Bitmap Index Scan ticket_types_event_id_name_key"
+      ]
+    },
+    "availability": {
+      "ms": 0.624,
+      "rows": 1,
+      "hits": 173,
+      "reads": 0,
+      "nodes": [
+        "Nested Loop",
+        "Index Scan events_id_currency_key",
+        "Index Scan ticket_types_event_id_id_key"
+      ]
+    },
+    "history": {
+      "ms": 0.144,
+      "rows": 7,
+      "hits": 8,
+      "reads": 0,
+      "nodes": ["Limit", "Sort", "Bitmap Heap Scan orders", "Bitmap Index Scan orders_ix1"]
+    },
+    "stats": {
+      "ms": 3.201,
+      "rows": 1,
+      "hits": 65,
+      "reads": 0,
+      "nodes": ["Aggregate", "Seq Scan order_units"]
+    },
+    "attendees": {
+      "ms": 0.268,
+      "rows": 100,
+      "hits": 102,
+      "reads": 0,
+      "nodes": ["Limit", "Index Scan order_units_event_id_id_key"]
+    },
+    "admission": {
+      "ms": 0.093,
+      "rows": 1,
+      "hits": 2,
+      "reads": 0,
+      "nodes": ["Nested Loop", "Seq Scan ticket_credentials", "Seq Scan tickets"]
+    },
+    "expiry": {
+      "ms": 0.027,
+      "rows": 0,
+      "hits": 2,
+      "reads": 0,
+      "nodes": ["Limit", "Index Only Scan orders_ix3"]
+    }
+  },
+  "scale": {
+    "events": 1007,
+    "orders": 3005,
+    "units": 3009,
+    "tickets": 8
+  },
+  "deadlocks": 0,
+  "stopped": true
+}
